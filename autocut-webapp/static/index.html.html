@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoCut AI Studio — Automated Modern Video Editor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <div class="max-w-6xl mx-auto px-4 py-8">
+    <!-- Header -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-violet-600 text-lg font-bold">✂️</span>
+          <h1 class="text-2xl font-bold tracking-tight">AutoCut Studio</h1>
+        </div>
+        <p class="text-sm text-slate-400 mt-1">
+          Face-tracking 9:16 framing, dead-air jump cuts, auto B-roll cutaways &amp; viral pop captions.
+        </p>
+      </div>
+      <span class="text-xs px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-slate-300">
+        FFmpeg + MediaPipe + Faster-Whisper
+      </span>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+      <!-- Left Column: Uploads & Settings -->
+      <div class="lg:col-span-7 space-y-5">
+        <!-- Upload Card -->
+        <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-4">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">1. Upload Media</h2>
+
+          <label id="dropzone" class="flex flex-col items-center justify-center border-2 border-dashed border-slate-700 hover:border-violet-500 rounded-xl p-6 cursor-pointer transition bg-slate-950/60">
+            <input id="videoInput" type="file" accept="video/*" class="hidden" />
+            <span class="text-2xl mb-1">🎥</span>
+            <span id="videoLabel" class="text-sm font-medium text-slate-200">Click or drag your raw video (.mp4, .mov, .mkv)</span>
+            <span class="text-xs text-slate-500 mt-1">Talking-head, podcast, vlog, or product demo</span>
+          </label>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="block rounded-xl bg-slate-950/70 border border-slate-800 p-3 cursor-pointer hover:border-slate-600 transition">
+              <span class="text-xs font-medium text-slate-300 block">🎵 Background Music (Optional)</span>
+              <span id="bgmLabel" class="text-xs text-slate-500 truncate block mt-0.5">Select .mp3 / .wav</span>
+              <input id="bgmInput" type="file" accept="audio/*" class="hidden" />
+            </label>
+
+            <label class="block rounded-xl bg-slate-950/70 border border-slate-800 p-3 cursor-pointer hover:border-slate-600 transition">
+              <span class="text-xs font-medium text-slate-300 block">🎞️ Custom B-Roll Clips (Optional)</span>
+              <span id="brollFilesLabel" class="text-xs text-slate-500 truncate block mt-0.5">Select 1+ .mp4 clips</span>
+              <input id="brollInput" type="file" accept="video/*" multiple class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- AI Edit Controls -->
+        <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-5">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">2. Modern Edit Pipeline</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800 cursor-pointer">
+              <input id="vertical_9_16" type="checkbox" checked class="mt-1 accent-violet-500 h-4 w-4" />
+              <div>
+                <div class="text-sm font-medium">9:16 Vertical Export</div>
+                <div class="text-xs text-slate-400">1080×1920 for Reels, Shorts &amp; TikTok</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800 cursor-pointer">
+              <input id="face_tracking" type="checkbox" checked class="mt-1 accent-violet-500 h-4 w-4" />
+              <div>
+                <div class="text-sm font-medium">Smart Face-Tracking</div>
+                <div class="text-xs text-slate-400">Locks camera onto active speaker</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800 cursor-pointer">
+              <input id="remove_silence" type="checkbox" checked class="mt-1 accent-violet-500 h-4 w-4" />
+              <div>
+                <div class="text-sm font-medium">Auto Jump-Cuts</div>
+                <div class="text-xs text-slate-400">Cuts dead air &amp; long pauses</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800 cursor-pointer">
+              <input id="punch_zoom" type="checkbox" checked class="mt-1 accent-violet-500 h-4 w-4" />
+              <div>
+                <div class="text-sm font-medium">Face-Centered Zooms</div>
+                <div class="text-xs text-slate-400">Alternating 1.14× retention cuts</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800 cursor-pointer">
+              <input id="add_captions" type="checkbox" checked class="mt-1 accent-violet-500 h-4 w-4" />
+              <div>
+                <div class="text-sm font-medium">Word-by-Word Captions</div>
+                <div class="text-xs text-slate-400">Bold pop highlights via Whisper</div>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-950/60 border border-slate-800 cursor-pointer">
+              <input id="auto_broll" type="checkbox" checked class="mt-1 accent-violet-500 h-4 w-4" />
+              <div>
+                <div class="text-sm font-medium">Auto B-Roll Cutaways</div>
+                <div class="text-xs text-slate-400">Inserts matching stock/custom clips</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- B-Roll & Caption Sub-settings -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-800">
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">Caption Highlight</label>
+              <select id="highlight_bgr" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-sm">
+                <option value="&H00FFFF&">Yellow</option>
+                <option value="&H55FF00&">Neon Green</option>
+                <option value="&HFFFF00&">Cyan</option>
+                <option value="&H0088FF&">Orange</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">Caption Position</label>
+              <select id="caption_pos" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-sm">
+                <option value="Bottom">Bottom (Safe Zone)</option>
+                <option value="Center">Center</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-xs text-slate-400 block mb-1">Whisper Accuracy</label>
+              <select id="whisper_model" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-2 text-sm">
+                <option value="tiny">Tiny (Fastest)</option>
+                <option value="base" selected>Base (Balanced)</option>
+                <option value="small">Small (High)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Auto B-Roll API Config -->
+          <details class="rounded-xl bg-slate-950/60 border border-slate-800 p-3">
+            <summary class="text-xs font-medium text-slate-300 cursor-pointer">
+              ⚙️ B-Roll Stock Provider &amp; Advanced Audio Settings
+            </summary>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">B-Roll Source</label>
+                <select id="broll_provider" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm">
+                  <option value="pexels">Pexels Stock Video API</option>
+                  <option value="pixabay">Pixabay Stock Video API</option>
+                  <option value="custom">Uploaded Custom B-Roll Only</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">Max B-Roll Clips</label>
+                <input id="broll_max_clips" type="number" min="1" max="10" value="4" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">Pexels API Key (optional if in .env)</label>
+                <input id="pexels_api_key" type="password" placeholder="Pexels API key" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">Pixabay API Key (optional if in .env)</label>
+                <input id="pixabay_api_key" type="password" placeholder="Pixabay API key" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">OpenAI Key (smart B-roll queries, optional)</label>
+                <input id="openai_api_key" type="password" placeholder="sk-... (optional)" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="text-xs text-slate-400 block mb-1">Silence Threshold (dB): <span id="dbVal">-32</span></label>
+                <input id="silence_db" type="range" min="-45" max="-20" value="-32" class="w-full accent-violet-500" oninput="document.getElementById('dbVal').textContent=this.value" />
+              </div>
+            </div>
+          </details>
+
+          <button id="renderBtn" class="w-full py-3.5 rounded-xl bg-violet-600 hover:bg-violet-500 disabled:opacity-50 font-semibold text-white transition shadow-lg shadow-violet-950/50">
+            ✨ Auto-Edit Video
+          </button>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Progress & Preview -->
+      <div class="lg:col-span-5 space-y-5">
+        <div class="rounded-2xl bg-slate-900/70 border border-slate-800 p-5 space-y-4">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">3. Render Status &amp; Preview</h2>
+
+          <!-- Progress -->
+          <div id="statusPanel" class="hidden space-y-2">
+            <div class="flex justify-between text-xs font-medium">
+              <span id="statusMsg" class="text-violet-300">Uploading...</span>
+              <span id="statusPct">0%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+              <div id="progressBar" class="bg-violet-500 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="logBox" class="max-h-28 overflow-y-auto text-xs text-slate-400 bg-slate-950 rounded-lg p-2.5 space-y-1 font-mono"></div>
+          </div>
+
+          <!-- Output Video Player -->
+          <div id="emptyPreview" class="aspect-[9/16] max-h-[460px] mx-auto rounded-xl border border-slate-800 bg-slate-950 flex flex-col items-center justify-center text-slate-500 text-sm px-6 text-center">
+            <span class="text-3xl mb-2">📱</span>
+            Your edited video preview will appear here.
+          </div>
+
+          <div id="resultPanel" class="hidden space-y-4">
+            <video id="outputVideo" controls playsinline class="w-full max-h-[480px] rounded-xl bg-black border border-slate-800"></video>
+
+            <a id="downloadLink" href="#" download class="block w-full text-center py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-sm transition">
+              ⬇️ Download Edited MP4
+            </a>
+
+            <!-- Edit Summary -->
+            <div id="summaryBadges" class="grid grid-cols-3 gap-2 text-center"></div>
+
+            <!-- B-Roll Timeline -->
+            <div id="brollListWrap" class="hidden">
+              <h3 class="text-xs font-semibold uppercase text-slate-400 mb-1.5">Inserted B-Roll</h3>
+              <ul id="brollList" class="text-xs space-y-1.5 text-slate-300"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const videoInput = document.getElementById("videoInput");
+    const bgmInput = document.getElementById("bgmInput");
+    const brollInput = document.getElementById("brollInput");
+    const renderBtn = document.getElementById("renderBtn");
+
+    videoInput.addEventListener("change", () => {
+      if (videoInput.files[0]) {
+        document.getElementById("videoLabel").textContent = videoInput.files[0].name;
+      }
+    });
+    bgmInput.addEventListener("change", () => {
+      if (bgmInput.files[0]) {
+        document.getElementById("bgmLabel").textContent = bgmInput.files[0].name;
+      }
+    });
+    brollInput.addEventListener("change", () => {
+      if (brollInput.files.length > 0) {
+        document.getElementById("brollFilesLabel").textContent = `${brollInput.files.length} B-roll clip(s) selected`;
+      }
+    });
+
+    renderBtn.addEventListener("click", async () => {
+      if (!videoInput.files[0]) {
+        alert("Please upload a source video first.");
+        return;
+      }
+
+      renderBtn.disabled = true;
+      document.getElementById("statusPanel").classList.remove("hidden");
+      document.getElementById("resultPanel").classList.add("hidden");
+      document.getElementById("emptyPreview").classList.remove("hidden");
+      document.getElementById("statusMsg").textContent = "Uploading media...";
+      document.getElementById("statusPct").textContent = "2%";
+      document.getElementById("progressBar").style.width = "2%";
+      document.getElementById("logBox").innerHTML = "";
+
+      const settings = {
+        vertical_9_16: document.getElementById("vertical_9_16").checked,
+        face_tracking: document.getElementById("face_tracking").checked,
+        remove_silence: document.getElementById("remove_silence").checked,
+        punch_zoom: document.getElementById("punch_zoom").checked,
+        add_captions: document.getElementById("add_captions").checked,
+        auto_broll: document.getElementById("auto_broll").checked,
+        highlight_bgr: document.getElementById("highlight_bgr").value,
+        caption_pos: document.getElementById("caption_pos").value,
+        whisper_model: document.getElementById("whisper_model").value,
+        broll_provider: document.getElementById("broll_provider").value,
+        broll_max_clips: parseInt(document.getElementById("broll_max_clips").value || "4", 10),
+        pexels_api_key: document.getElementById("pexels_api_key").value.trim(),
+        pixabay_api_key: document.getElementById("pixabay_api_key").value.trim(),
+        openai_api_key: document.getElementById("openai_api_key").value.trim(),
+        silence_db: parseInt(document.getElementById("silence_db").value, 10),
+        uppercase_captions: true,
+        bgm_volume: 0.16,
+      };
+
+      const form = new FormData();
+      form.append("video", videoInput.files[0]);
+      form.append("settings", JSON.stringify(settings));
+      if (bgmInput.files[0]) form.append("bgm", bgmInput.files[0]);
+      for (const f of brollInput.files) form.append("custom_broll", f);
+
+      try {
+        const res = await fetch("/api/jobs", { method: "POST", body: form });
+        const { job_id } = await res.json();
+        pollJob(job_id);
+      } catch (err) {
+        alert("Upload failed: " + err.message);
+        renderBtn.disabled = false;
+      }
+    });
+
+    async function pollJob(jobId) {
+      const timer = setInterval(async () => {
+        try {
+          const res = await fetch(`/api/jobs/${jobId}`);
+          const data = await res.json();
+
+          document.getElementById("statusMsg").textContent = data.message;
+          document.getElementById("statusPct").textContent = `${data.progress}%`;
+          document.getElementById("progressBar").style.width = `${data.progress}%`;
+          document.getElementById("logBox").innerHTML = data.logs.map(l => `<div>• ${l}</div>`).join("");
+
+          if (data.status === "completed") {
+            clearInterval(timer);
+            renderBtn.disabled = false;
+            showResult(jobId, data.summary);
+          } else if (data.status === "failed") {
+            clearInterval(timer);
+            renderBtn.disabled = false;
+            document.getElementById("statusMsg").classList.add("text-rose-400");
+          }
+        } catch (err) {
+          clearInterval(timer);
+          renderBtn.disabled = false;
+        }
+      }, 1500);
+    }
+
+    function showResult(jobId, summary) {
+      document.getElementById("emptyPreview").classList.add("hidden");
+      document.getElementById("resultPanel").classList.remove("hidden");
+
+      const videoUrl = `/api/jobs/${jobId}/video`;
+      const player = document.getElementById("outputVideo");
+      player.src = videoUrl;
+      document.getElementById("downloadLink").href = videoUrl;
+
+      document.getElementById("summaryBadges").innerHTML = `
+        <div class="rounded-lg bg-slate-950 border border-slate-800 p-2">
+          <div class="text-base font-bold text-violet-400">${summary.jump_cuts}</div>
+          <div class="text-[11px] text-slate-400">Jump Cuts</div>
+        </div>
+        <div class="rounded-lg bg-slate-950 border border-slate-800 p-2">
+          <div class="text-base font-bold text-emerald-400">${summary.time_saved}s</div>
+          <div class="text-[11px] text-slate-400">Trimmed</div>
+        </div>
+        <div class="rounded-lg bg-slate-950 border border-slate-800 p-2">
+          <div class="text-base font-bold text-amber-400">${summary.broll_insertions.length}</div>
+          <div class="text-[11px] text-slate-400">B-Roll Clips</div>
+        </div>
+      `;
+
+      const bWrap = document.getElementById("brollListWrap");
+      const bList = document.getElementById("brollList");
+      if (summary.broll_insertions.length > 0) {
+        bWrap.classList.remove("hidden");
+        bList.innerHTML = summary.broll_insertions
+          .map(b => `<li class="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 flex justify-between">
+            <span>${b.start}s – ${b.end}s</span>
+            <span class="text-slate-400">${b.source}</span>
+          </li>`).join("");
+      } else {
+        bWrap.classList.add("hidden");
+      }
+    }
+  </script>
+</body>
+</html>

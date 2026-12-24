@@ -1,0 +1,38 @@
+FROM python:3.11-slim
+
+# Install FFmpeg, OpenCV/MediaPipe system libs, and fonts for ASS captions
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ffmpeg \
+    libgl1 \
+    libglib2.0-0 \
+    fontconfig \
+    fonts-liberation \
+    fonts-dejavu-core \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/* \
+    && fc-cache -fv
+
+# Hugging Face Spaces runs containers as non-root UID 1000
+RUN useradd -m -u 1000 user
+
+ENV HOME=/home/user \
+    PATH="/home/user/.local/bin:${PATH}" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+
+WORKDIR /home/user/app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir --upgrade pip \
+    && pip install --no-cache-dir -r requirements.txt
+
+COPY --chown=user:user . .
+RUN mkdir -p /home/user/app/workspace_jobs \
+    && chown -R user:user /home/user/app
+
+USER user
+
+# Hugging Face Spaces default port
+EXPOSE 7860
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "7860"]
