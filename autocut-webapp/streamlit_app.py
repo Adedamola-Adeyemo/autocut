@@ -43,7 +43,11 @@ with col2:
         whisper_model = st.selectbox("Whisper Model", ["tiny", "base"], index=0)
 
     with st.expander("B-Roll Stock & Audio Settings"):
-        broll_provider = st.selectbox("B-Roll Source", ["pexels", "pixabay", "custom"])
+        broll_provider = st.selectbox(
+    "B-Roll Source",
+    ["free-no-key", "pixabay", "custom", "pexels"],
+    help="free-no-key uses Internet Archive videos + Wikimedia Ken Burns photos with no API key.",
+)
         broll_max_clips = st.slider("Max B-Roll Clips", 1, 8, 3)
         pexels_key = st.text_input("Pexels API Key (optional)", type="password")
         pixabay_key = st.text_input("Pixabay API Key (optional)", type="password")
@@ -122,3 +126,9 @@ if video_file and st.button("✨ Auto-Edit Video", type="primary", use_container
             )
         except Exception as exc:
             st.error(f"Processing failed: {exc}")
+
+def get_secret(key: str) -> str:
+    try:
+        return st.secrets.get(key, "") or os.getenv(key, "")
+    except Exception:
+        return os.getenv(key, "")
